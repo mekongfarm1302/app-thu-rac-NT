@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="TrashPay - Ứng dụng quản lý thu tiền rác thải sinh hoạt offline">
+  <meta name="theme-color" content="#10b981">
+  <title>TrashPay - Thu Tiền Rác</title>
+  
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- ROOT PRINT AREA (Hidden on screen, shown only when printing) -->
+  <div id="print-area"></div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app-container">
+    
+    <!-- HEADER -->
+    <header>
+      <h1>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
+          <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6" />
+        </svg>
+        <span>TrashPay</span>
+      </h1>
+      <div class="header-actions">
+        <!-- Billing month selector shown on dashboard and pages -->
+        <input type="month" id="dash-month" style="padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 0.85rem; font-weight: bold; background: var(--bg-card); color: var(--text-main); outline: none;">
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main>
+      
+      <!-- PAGE 1: DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="progress-box">
+          <div class="progress-header">
+            <span>Tiến độ thu tháng này</span>
+            <span id="dash-pct-label">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="dash-progress-bar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-card highlight">
+            <span class="label">Tổng hộ dân</span>
+            <span id="dash-total-households" class="value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="label">Số hộ đã nộp</span>
+            <span id="dash-paid-count" class="value">0</span>
+          </div>
+          <div class="stat-card danger">
+            <span class="label">Số hộ chưa nộp</span>
+            <span id="dash-unpaid-count" class="value">0</span>
+          </div>
+          <div class="stat-card full-width">
+            <div>
+              <span class="label">Tổng tiền đã thu (<span id="dash-month-label">tháng này</span>)</span>
+              <div id="dash-total-revenue" class="value" style="color: var(--primary); font-size: 1.5rem; margin-top: 4px;">0đ</div>
+            </div>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="var(--primary)" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75m-.75-3h12a3 3 0 013 3v15m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z" /></svg>
+          </div>
+        </div>
+
+        <h3 style="font-size: 1rem; margin: 20px 0 10px 0; font-weight: bold;">Công cụ quản trị dữ liệu</h3>
+        <div class="dashboard-actions">
+          <button id="btn-import-excel" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+            Nhập danh sách Excel
+          </button>
+          <input type="file" id="excel-file-input" accept=".xlsx, .xls" style="display: none;">
+          
+          <button id="btn-export-excel" class="btn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+            Xuất báo cáo Excel
+          </button>
+        </div>
+      </section>
+
+      <!-- PAGE 2: HOUSEHOLDS -->
+      <section id="page-households" class="page">
+        <div class="search-filter-container">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input type="text" id="search-households" placeholder="Tìm theo tên, địa chỉ, sđt...">
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">Tất cả</button>
+            <button class="filter-btn" data-filter="unpaid">Chưa nộp</button>
+            <button class="filter-btn" data-filter="paid">Đã nộp</button>
+            <input type="month" id="pay-month-filter" style="display:none;"> <!-- Hidden but bound in JS -->
+          </div>
+        </div>
+
+        <div id="households-list-container" class="households-list">
+          <!-- Dynamic households list -->
+        </div>
+
+        <!-- Floating Add Button -->
+        <button id="fab-add-household" class="fab" title="Thêm hộ dân mới">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+        </button>
+      </section>
+
+      <!-- PAGE 3: HISTORY -->
+      <section id="page-history" class="page">
+        <div class="stat-card highlight full-width" style="margin-bottom: 16px;">
+          <div>
+            <span class="label">Đã thu tháng này</span>
+            <div id="hist-total-collected" class="value" style="color: var(--primary); font-size: 1.5rem; margin-top: 4px;">0đ</div>
+          </div>
+          <input type="month" id="hist-month-filter" style="display:none;"> <!-- Hidden but bound in JS -->
+        </div>
+
+        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: var(--text-muted);">Lịch sử thu tiền tháng này</h3>
+        <div id="history-list-container" class="history-list">
+          <!-- Dynamic payments list -->
+        </div>
+      </section>
+
+      <!-- PAGE 4: SETTINGS -->
+      <section id="page-settings" class="page">
+        <form id="settings-form">
+          <div class="form-group">
+            <label for="set-unit-name">Tên đơn vị thu tiền (In trên hóa đơn)</label>
+            <input type="text" id="set-unit-name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="set-collector-name">Tên nhân viên thu tiền mặc định</label>
+            <input type="text" id="set-collector-name" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-default-fee">Phí rác mặc định (VND)</label>
+              <input type="number" id="set-default-fee" min="0" step="1000" required>
+            </div>
+            <div class="form-group">
+              <label for="set-hotline">Số điện thoại liên hệ</label>
+              <input type="tel" id="set-hotline" placeholder="Ví dụ: 0987xxxxxx">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="set-footer">Lời chào / Ghi chú chân hóa đơn</label>
+            <textarea id="set-footer" rows="2" style="resize: none;"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-printer-width">Khổ giấy in</label>
+              <select id="set-printer-width">
+                <option value="58mm">Máy in cầm tay 58mm</option>
+                <option value="80mm">Máy in để bàn 80mm</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="set-printer-method">Phương thức kết nối in</label>
+              <select id="set-printer-method">
+                <option value="system">Trình duyệt in (Hệ thống)</option>
+                <option value="rawbt">Ứng dụng in RawBT (Android)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="theme-toggle">Giao diện (Chế độ màu)</label>
+            <select id="theme-toggle">
+              <option value="light">Chế độ Sáng (Khuyên dùng ngoài trời)</option>
+              <option value="dark">Chế độ Tối (Tiết kiệm pin)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-full" style="margin-top: 10px;">Lưu cài đặt</button>
+        </form>
+
+        <div style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px;">
+          <h4 style="color: var(--danger); font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;">Vùng nguy hiểm</h4>
+          <button id="btn-reset-db" class="btn btn-danger btn-full">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            Xóa sạch toàn bộ cơ sở dữ liệu
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVBAR -->
+    <nav>
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+        <span>Trang chủ</span>
+      </button>
+      <button class="nav-item" data-page="households">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+        <span>Hộ dân</span>
+      </button>
+      <button class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>Lịch sử</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.991l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        <span>Cấu hình</span>
+      </button>
+    </nav>
+
+    <!-- MODAL 1: ADD/EDIT HOUSEHOLD -->
+    <div id="modal-household" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-h-title">Thêm Hộ Dân Mới</h2>
+          <button class="icon-btn btn-close-modal">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <form id="household-form">
+          <input type="hidden" id="h-id">
+          
+          <div class="form-group">
+            <label for="h-name">Tên chủ hộ / Khách hàng</label>
+            <input type="text" id="h-name" required placeholder="Ví dụ: Nguyễn Văn A">
+          </div>
+
+          <div class="form-group">
+            <label for="h-address">Địa chỉ (Số nhà, Ngõ/Hẻm, Thôn/Xóm)</label>
+            <input type="text" id="h-address" required placeholder="Ví dụ: Số 12, Ngõ 45, Thôn Thượng">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="h-phone">Số điện thoại</label>
+              <input type="tel" id="h-phone" placeholder="Ví dụ: 09xxxxxxxx">
+            </div>
+            <div class="form-group">
+              <label for="h-fee">Mức phí tháng (VND)</label>
+              <input type="number" id="h-fee" min="0" step="1000" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="h-notes">Ghi chú</label>
+            <textarea id="h-notes" placeholder="Mô tả thêm hoặc ghi chú đặc biệt..." rows="2" style="resize: none;"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-delete-household" class="btn btn-danger" style="display: none;">Xóa hộ dân</button>
+            <button type="submit" class="btn">Lưu thông tin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: CONFIRM PAYMENT -->
+    <div id="modal-payment" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Thu Tiền Rác</h2>
+          <button class="icon-btn btn-close-modal">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        
+        <div style="background-color: var(--primary-light); padding: 14px; border-radius: var(--radius); border: 1px solid var(--primary); margin-bottom: 18px;">
+          <div style="font-weight: bold; font-size: 1.05rem;" id="pay-h-name">-</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;" id="pay-h-address">-</div>
+        </div>
+
+        <form id="payment-form">
+          <div class="form-group">
+            <label>Chọn các tháng thu tiền (Năm <span id="pay-year-label">-</span>)</label>
+            <div id="pay-months-grid" class="months-grid">
+              <!-- JS-generated checkboxes for months 1-12 -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pay-amount">Số tiền thực tế đã thu (VND)</label>
+            <input type="number" id="pay-amount" min="0" step="1000" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pay-date">Ngày thu tiền</label>
+              <input type="date" id="pay-date" required>
+            </div>
+            <div class="form-group">
+              <label for="pay-collector">Nhân viên thu tiền</label>
+              <input type="text" id="pay-collector" required>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="submit" id="btn-confirm-only" class="btn btn-secondary">
+              Ghi nhận đóng tiền
+            </button>
+            <button type="submit" id="btn-confirm-print" class="btn">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.617 0-1.11-.483-1.12-1.1L5.86 18m11.8 0H6.34m0 0h11.32m-9.06-8.25l2.25 2.25m0 0l2.25-2.25m-2.25 2.25V3m6.75 2.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm-12-3a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm0 3a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>
+              Ghi nhận & In hoá đơn
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Excel Import/Export SheetJS Library -->
+  <script src="./lib/xlsx.full.min.js"></script>
+  
+  <!-- App JS Scripts -->
+  <script src="./js/db.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
